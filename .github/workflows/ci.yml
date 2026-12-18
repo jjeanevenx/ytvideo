@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-cli:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Instalar yt-dlp oficial
+        run: ./instalar.ps1
+      - name: Compilar
+        run: dotnet build -c Release --nologo
+      - name: Verificar argumentos da CLI
+        run: ./tests/Test-Cli.ps1
+      - name: Gerar pacote local
+        run: dotnet pack -c Release -o artifacts --nologo
+      - name: Verificar instalacao isolada
+        run: ./tests/Test-Package.ps1
